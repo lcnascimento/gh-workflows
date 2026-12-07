@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0](https://github.com/lcnascimento/gh-workflows/compare/v2.0.0...v2.1.0) (2026-12-07)
+
+
+### Features
+
+* **setup-runtime:** cache Go, pnpm and .bin between runs ([d21e6fb](https://github.com/lcnascimento/gh-workflows/commit/d21e6fb32743f9ad4b0a681c6ecd80e368a04547))
+* **setup-runtime:** cache Go, pnpm and .bin between runs ([7cdb073](https://github.com/lcnascimento/gh-workflows/commit/7cdb0736545db2a26beef4d01bf5abf02cfe9fa8))
+
 ## [2.0.0](https://github.com/lcnascimento/gh-workflows/compare/v1.3.0...v2.0.0) (2026-11-16)
 
 
