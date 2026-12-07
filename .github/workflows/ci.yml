@@ -19,6 +19,10 @@ on:
         description: Sonar project key; defaults to the repository name
         type: string
         default: ''
+      cache:
+        description: Cache the Go module, build and bin dirs, the pnpm store and the .bin dir between runs
+        type: boolean
+        default: true
     secrets:
       sonar-token:
         description: Analysis token of the Sonar project; required unless sonar is false
@@ -77,6 +81,7 @@ jobs:
       - uses: $/actions/setup-runtime
         with:
           working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}
       - run: make setup
       - name: make lint
         run: make lint
@@ -103,6 +108,7 @@ jobs:
       - uses: $/actions/setup-runtime
         with:
           working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}
       - run: make setup
       - name: make test.unit
         run: make test.unit
@@ -130,6 +136,7 @@ jobs:
       - uses: $/actions/setup-runtime
         with:
           working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}
       - run: make setup
       - name: make test.component
         run: make test.component
@@ -157,6 +164,7 @@ jobs:
       - uses: $/actions/setup-runtime
         with:
           working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}
       - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4.0.1
       - run: make setup
       - name: make test.integration
@@ -193,6 +201,7 @@ jobs:
       - uses: $/actions/setup-runtime
         with:
           working-directory: ${{ inputs.working-directory }}
+          cache: ${{ inputs.cache }}
       - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4.0.1
       - run: make setup
       - name: make test.e2e

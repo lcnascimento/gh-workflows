@@ -5,6 +5,9 @@ inputs:
   working-directory:
     description: Directory with the manifests
     default: .
+  cache:
+    description: Cache the Go module, build and bin dirs, the pnpm store and the .bin dir of the working directory
+    default: 'true'
 
 outputs:
   go:
@@ -19,6 +22,9 @@ outputs:
   opentofu:
     description: Whether OpenTofu was installed from .opentofu-version
     value: ${{ steps.manifest.outputs.opentofu }}
+  cache-key:
+    description: Key of the cache saved at the end of the job; empty when cache is false
+    value: ${{ steps.cache-key.outputs.key }}
 
 runs:
   using: composite
@@ -44,7 +50,7 @@ runs:
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
       with:
         go-version-file: ${{ inputs.working-directory }}/go.mod
-        cache-dependency-path: ${{ inputs.working-directory }}/go.mod
+        cache: false
     - if: steps.manifest.outputs.node == 'true'
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
@@ -58,3 +64,34 @@ runs:
       with:
         tofu_version_file: ${{ inputs.working-directory }}/.opentofu-version
         tofu_wrapper: false
+    - id: cache-key
+      if: inputs.cache == 'true'
+      shell: bash
+      env:
+        DIR: ${{ inputs.working-directory }}
+      run: |
+        manifests=$(find "$DIR" \( -name node_modules -o -name .git -o -name .bin \) -prune -o -type f \
+          \( -name go.sum -o -name 'go.work*' -o -name Makefile -o -name '*.mk' -o -name pnpm-lock.yaml \) -print | LC_ALL=C sort)
+        hash=$({ echo "$DIR"; [[ -z "$manifests" ]] || xargs sha256sum <<< "$manifests"; } | sha256sum | cut -c1-16)
+        prefix="setup-runtime-$RUNNER_OS-$RUNNER_ARCH"
+        echo "key=$prefix-$GITHUB_JOB-$hash" >> "$GITHUB_OUTPUT"
+        echo "restore-keys<<EOF" >> "$GITHUB_OUTPUT"
+        printf '%s\n' "$prefix-$GITHUB_JOB-" "$prefix-" EOF >> "$GITHUB_OUTPUT"
+
+        go_env() {
+          (cd "$RUNNER_TEMP" && GOTOOLCHAIN=local go env "$1" 2>/dev/null) || true
+        }
+        gopath=$(go_env GOPATH)
+        gopath=${gopath:-$HOME/go}
+        gomodcache=$(go_env GOMODCACHE)
+        gocache=$(go_env GOCACHE)
+        gobin=$(go_env GOBIN)
+        echo "paths<<EOF" >> "$GITHUB_OUTPUT"
+        printf '%s\n' "${gomodcache:-$gopath/pkg/mod}" "${gocache:-$HOME/.cache/go-build}" "${gobin:-$gopath/bin}" \
+          "${XDG_DATA_HOME:-$HOME/.local/share}/pnpm/store" "$DIR/.bin" EOF >> "$GITHUB_OUTPUT"
+    - if: inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: ${{ steps.cache-key.outputs.key }}
+        restore-keys: ${{ steps.cache-key.outputs.restore-keys }}
+        path: ${{ steps.cache-key.outputs.paths }}

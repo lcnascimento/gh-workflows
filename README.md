@@ -42,7 +42,7 @@ O `ci.yml` não conhece a linguagem do Consumidor. Ele instala o runtime pelo ma
 
   | Manifesto | Action |
   |---|---|
-  | `go.mod` | `actions/setup-go` com `go-version-file` |
+  | `go.mod` | `actions/setup-go` com `go-version-file`, sem o cache dele (o [cache](#cache) do `setup-runtime` cobre o Go) |
   | `.nvmrc` | `actions/setup-node` com `node-version-file` |
   | `.python-version` ou `pyproject.toml` | `astral-sh/setup-uv`; os targets chamam o Python por `uv run` |
   | `.opentofu-version` | `opentofu/setup-opentofu` com `tofu_version_file`, sem wrapper |
@@ -60,6 +60,17 @@ O `ci.yml` não conhece a linguagem do Consumidor. Ele instala o runtime pelo ma
 | `working-directory` | string | `.` | Diretório do Makefile e dos manifestos, relativo à raiz do repo. |
 | `sonar` | boolean | `true` | Roda a análise do SonarQube depois dos testes. |
 | `project-key` | string | `''` | Chave do projeto Sonar. Vazio usa o nome do repo. |
+| `cache` | boolean | `true` | Guarda entre as runs o que o `make setup` e os testes baixam e compilam. Veja [Cache](#cache). |
+
+### Cache
+
+Com `cache: true`, o `setup-runtime` restaura antes do `make setup` e salva no fim do job, com `actions/cache`:
+
+- o cache de módulos do Go (`go env GOMODCACHE`, que inclui as toolchains de `GOTOOLCHAIN`), o cache de build (`go env GOCACHE`) e o diretório de binários (`go env GOBIN` ou `$(go env GOPATH)/bin`), mesmo sem `go.mod` no `working-directory`;
+- o store do pnpm (`~/.local/share/pnpm/store`);
+- o `.bin/` do `working-directory`.
+
+A chave é `setup-runtime-<os>-<arch>-<job>-<hash>`. O hash cobre o `working-directory` e todo `go.sum`, `go.work*`, `Makefile`, `*.mk` e `pnpm-lock.yaml` abaixo dele. Sem a chave exata, restaura a última do mesmo job e depois a de qualquer job. Cada job tem a própria entrada porque compila coisas diferentes (ex.: o `-race` do `test.unit`). Um PR lê as entradas da branch default, então uma run da `main` aquece o cache dos PRs. Com `cache: false`, nada é restaurado nem salvo, nem o cache do `actions/setup-go`.
 
 ### Secrets
 
