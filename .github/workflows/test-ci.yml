@@ -88,8 +88,34 @@ jobs:
           INSTALLED: ${{ toJSON(steps.runtime.outputs) }}
         run: |
           echo "$INSTALLED"
-          test "$(jq -cS . <<< "$INSTALLED")" = '{"go":"false","node":"false","opentofu":"false","python":"false"}'
+          test "$(jq -cS 'del(."cache-key")' <<< "$INSTALLED")" = '{"go":"false","node":"false","opentofu":"false","python":"false"}'
           ! command -v tofu
+
+  setup-runtime-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: cached
+        uses: ./actions/setup-runtime
+        with:
+          working-directory: testdata/ci/clean
+      - id: uncached
+        uses: ./actions/setup-runtime
+        with:
+          working-directory: testdata/ci/clean
+          cache: 'false'
+      - env:
+          CACHED: ${{ steps.cached.outputs.cache-key }}
+          UNCACHED: ${{ steps.uncached.outputs.cache-key }}
+        run: |
+          echo "cached='$CACHED' uncached='$UNCACHED'"
+          [[ "$CACHED" =~ ^setup-runtime-Linux-X64-setup-runtime-cache-[0-9a-f]{16}$ ]]
+          test -z "$UNCACHED"
 
   levels:
     permissions:
