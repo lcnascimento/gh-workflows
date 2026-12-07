@@ -9,7 +9,7 @@ via-doppler = test "$$DOPPLER_TOKEN" = '$(TOKEN)' && test "$$DOPPLER_STUB" = run
 setup:
 	$(no-token)
 	@mkdir -p .bin
-	command -v doppler > .bin/doppler-real || true
+	(PATH="$${PATH#$(CURDIR)/.bin:}"; command -v doppler) > .bin/doppler-real || true
 	cp doppler-stub .bin/doppler
 	echo "$(CURDIR)/.bin" >> "$$GITHUB_PATH"
 
