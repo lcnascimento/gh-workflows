@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.0](https://github.com/lcnascimento/gh-workflows/compare/v2.1.0...v2.2.0) (2026-12-08)
+
+
+### Features
+
+* **ci:** run discover on the caller's runner ([23cd395](https://github.com/lcnascimento/gh-workflows/commit/23cd395e7570e026a9b891b56aebe7b64e7856f5))
+* **ci:** run discover on the caller's runner ([7ede656](https://github.com/lcnascimento/gh-workflows/commit/7ede6567d80662bcb2b2b9455c70323b8d17ff56))
+
 ## [2.1.0](https://github.com/lcnascimento/gh-workflows/compare/v2.0.0...v2.1.0) (2026-12-07)
 
 
