@@ -64,13 +64,12 @@ O `ci.yml` não conhece a linguagem do Consumidor. Ele instala o runtime pelo ma
 
 ### Cache
 
-Com `cache: true`, o `setup-runtime` restaura antes do `make setup` e salva no fim do job, com `actions/cache`:
+Com `cache: true`, o `setup-runtime` restaura antes do `make setup` e salva no fim do job, com `actions/cache`, duas entradas que todos os jobs compartilham:
 
-- o cache de módulos do Go (`go env GOMODCACHE`, que inclui as toolchains de `GOTOOLCHAIN`), o cache de build (`go env GOCACHE`) e o diretório de binários (`go env GOBIN` ou `$(go env GOPATH)/bin`), mesmo sem `go.mod` no `working-directory`;
-- o store do pnpm (`~/.local/share/pnpm/store`);
-- o `.bin/` do `working-directory`.
+- **Ferramentas:** o diretório de binários do Go (`go env GOBIN` ou `$(go env GOPATH)/bin`) e o `.bin/` do `working-directory`. A chave é `setup-runtime-tools-<os>-<arch>-<go>-<hash>`, e o hash cobre o `working-directory` e todo `Makefile` e `*.mk` abaixo dele, onde ficam as versões das ferramentas. Com a chave exata, o `make setup` acha cada binário na versão certa e não compila nada.
+- **Dependências:** o cache de módulos do Go (`go env GOMODCACHE`, que inclui as toolchains de `GOTOOLCHAIN`) e o store do pnpm (`~/.local/share/pnpm/store`). A chave é `setup-runtime-deps-<os>-<arch>-<hash>`, e o hash cobre todo `go.sum`, `go.work*` e `pnpm-lock.yaml`.
 
-A chave é `setup-runtime-<os>-<arch>-<job>-<hash>`. O hash cobre o `working-directory` e todo `go.sum`, `go.work*`, `Makefile`, `*.mk` e `pnpm-lock.yaml` abaixo dele. Sem a chave exata, restaura a última do mesmo job e depois a de qualquer job. Cada job tem a própria entrada porque compila coisas diferentes (ex.: o `-race` do `test.unit`). Um PR lê as entradas da branch default, então uma run da `main` aquece o cache dos PRs. Com `cache: false`, nada é restaurado nem salvo, nem o cache do `actions/setup-go`.
+Sem a chave exata, cada entrada restaura a mais recente do mesmo prefixo. O cache de build do Go (`GOCACHE`) fica de fora: ele chega a gigabytes por job e estouraria o limite de 10 GB por repositório. Uma chave que já existe não é salva de novo, então só o primeiro job que termina grava cada entrada. Um PR lê as entradas da branch default, então uma run da `main` aquece o cache dos PRs. Com `cache: false`, nada é restaurado nem salvo, nem o cache do `actions/setup-go`.
 
 ### Secrets
 
