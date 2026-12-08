@@ -114,7 +114,7 @@ jobs:
           UNCACHED: ${{ steps.uncached.outputs.cache-key }}
         run: |
           echo "cached='$CACHED' uncached='$UNCACHED'"
-          [[ "$CACHED" =~ ^setup-runtime-Linux-X64-setup-runtime-cache-[0-9a-f]{16}$ ]]
+          [[ "$CACHED" =~ ^setup-runtime-tools-Linux-X64-(go[0-9.]+|nogo)-[0-9a-f]{16}$ ]]
           test -z "$UNCACHED"
 
   levels:
