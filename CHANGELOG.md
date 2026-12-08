@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.1](https://github.com/lcnascimento/gh-workflows/compare/v2.2.0...v2.2.1) (2026-12-08)
+
+
+### Performance Improvements
+
+* **setup-runtime:** share tool and dependency caches across jobs ([b0bf067](https://github.com/lcnascimento/gh-workflows/commit/b0bf0673a5454261d740108326f54c4f728295e1))
+* **setup-runtime:** share tool and dependency caches across jobs ([cd9d602](https://github.com/lcnascimento/gh-workflows/commit/cd9d6025defe2d6b30b070f118711520b60af185))
+
 ## [2.2.0](https://github.com/lcnascimento/gh-workflows/compare/v2.1.0...v2.2.0) (2026-12-08)
 
 
